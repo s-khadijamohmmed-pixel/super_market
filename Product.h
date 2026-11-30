@@ -16,7 +16,7 @@ private:
 
 public:
 
-    // Constructor
+
     Product(int id, string n, string c, double p, int s)
     {
         productID = id;
@@ -26,7 +26,6 @@ public:
         stock = s;
     }
 
-    // Getters
     int getProductID()
     {
         return productID;
@@ -52,7 +51,6 @@ public:
         return stock;
     }
 
-    // Setters
     void setName(string n)
     {
         name = n;
