@@ -9,7 +9,7 @@ class InventoryManager
 private:
     DynamicArray<Product*> products;
 
-    // Binary Search
+
     int searchByID(int id)
     {
         int left = 0;
@@ -36,7 +36,6 @@ private:
 
 public:
 
-    // Add Product
     bool addProduct(Product* newProduct)
     {
         if (newProduct == nullptr)
@@ -44,11 +43,9 @@ public:
 
         int id = newProduct->getProductID();
 
-        // Check if ID already exists
         if (searchByID(id) != -1)
             return false;
 
-        // Find correct position
         int position = 0;
 
         while (position < products.getSize() &&
@@ -57,10 +54,9 @@ public:
             position++;
         }
 
-        // Add at the end
+
         products.add(newProduct);
 
-        // Shift elements
         for (int i = products.getSize() - 1; i > position; i--)
         {
             products.get(i) = products.get(i - 1);
@@ -71,7 +67,6 @@ public:
         return true;
     }
 
-    // Remove Product
     bool removeProduct(int id)
     {
         int index = searchByID(id);
@@ -86,7 +81,6 @@ public:
         return true;
     }
 
-    // Destructor
     ~InventoryManager()
     {
         for (int i = 0; i < products.getSize(); i++)
