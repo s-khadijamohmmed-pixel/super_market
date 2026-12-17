@@ -1,4 +1,4 @@
-#include "Counter.h"
+#include "counter code .h"
 
 Counter::Counter(int id, CounterType type, int serviceSpeed,
                  int openTime, int breakAfter, int breakDuration)
