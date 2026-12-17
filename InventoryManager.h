@@ -1,3 +1,4 @@
+
 #ifndef INVENTORYMANAGER_H
 #define INVENTORYMANAGER_H
 
@@ -13,15 +14,18 @@ private:
 
 public:
     bool addProduct(Product* newProduct);
-
     bool removeProduct(int id);
 
     void updateProduct(int productID, int newPrice, int newStock);
-
     void restockProduct(int productID, int quantity);
 
-    void sortProductsByPrice();
+    Product* findProduct(int id);
+    Product* findProductByName(string name);
 
+    int getSize();
+    Product* getProduct(int index);
+
+    void sortProductsByPrice();
     void sortProductsByStock();
 
     ~InventoryManager();
