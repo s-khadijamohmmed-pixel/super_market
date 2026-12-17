@@ -190,35 +190,69 @@ void Simulation::autoEscalateCustomers()
     }
 }
 
+
 void Simulation::assignCustomers()
 {
-    for (int pass = 0; pass < 2; pass++)
+
+    for (int i = 0; i < counters.getSize(); i++)
     {
-        for (int i = 0; i < counters.getSize(); i++)
+        Counter* counter = counters.get(i);
+
+        if (!counter->isAvailable())
+            continue;
+
+        if (counter->getType() != CounterType::EXPRESS)
+            continue;
+
+        while (expressQueue.peek() != nullptr)
         {
-            Counter* counter = counters.get(i);
+            Customer* c = expressQueue.pop();
 
-            if (!counter->isAvailable())
-                continue;
+            startService(counter, c);
 
-            if (pass == 0 &&
-                counter->getType() != CounterType::EXPRESS)
-                continue;
+            if (c->Status == IN_SERVICE)
+                break;
+        }
+    }
 
-            if (pass == 1 &&
-                counter->getType() != CounterType::REGULAR)
-                continue;
 
-            Customer* c = nullptr;
+    for (int i = 0; i < counters.getSize(); i++)
+    {
+        Counter* counter = counters.get(i);
 
-            if (expressQueue.peek() != nullptr)
-                c = expressQueue.pop();
+        if (!counter->isAvailable())
+            continue;
 
-            else if (pass == 1)
-                c = counter->getNextCustomerFromQueue();
+        if (counter->getType() != CounterType::REGULAR)
+            continue;
 
-            if (c != nullptr)
-                startService(counter, c);
+        while (expressQueue.peek() != nullptr)
+        {
+            Customer* c = expressQueue.pop();
+
+            startService(counter, c);
+
+            if (c->Status == IN_SERVICE)
+                break;
+        }
+    }
+
+
+    for (int i = 0; i < counters.getSize(); i++)
+    {
+        Counter* counter = counters.get(i);
+
+        if (!counter->isAvailable())
+            continue;
+
+        while (counter->hasWaitingCustomers())
+        {
+            Customer* c = counter->getNextCustomerFromQueue();
+
+            startService(counter, c);
+
+            if (c->Status == IN_SERVICE)
+                break;
         }
     }
 }
