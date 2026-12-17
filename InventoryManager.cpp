@@ -1,4 +1,6 @@
+
 #include "InventoryManager.h"
+#include <cctype>
 
 int InventoryManager::searchByID(int id)
 {
@@ -8,15 +10,13 @@ int InventoryManager::searchByID(int id)
     while (left <= right)
     {
         int mid = left + (right - left) / 2;
-
         int currentID = products.get(mid)->getProductID();
 
         if (currentID == id)
             return mid;
 
-        else if (currentID < id)
+        if (currentID < id)
             left = mid + 1;
-
         else
             right = mid - 1;
     }
@@ -66,13 +66,15 @@ bool InventoryManager::removeProduct(int id)
         return false;
 
     delete products.get(index);
-
     products.removeAt(index);
 
     return true;
 }
 
-void InventoryManager::updateProduct(int productID, int newPrice, int newStock)
+void InventoryManager::updateProduct(
+    int productID,
+    int newPrice,
+    int newStock)
 {
     int index = searchByID(productID);
 
@@ -94,48 +96,8 @@ void InventoryManager::restockProduct(int productID, int quantity)
         return;
 
     int newStock = products.get(index)->getStock() + quantity;
-
     products.get(index)->setStock(newStock);
 }
-
-void InventoryManager::sortProductsByPrice()
-{
-    int n = products.getSize();
-
-    for (int i = 0; i < n - 1; i++)
-    {
-        for (int j = 0; j < n - i - 1; j++)
-        {
-            if (products.get(j)->getPrice() >
-                products.get(j + 1)->getPrice())
-            {
-                Product* temp = products.get(j);
-                products.get(j) = products.get(j + 1);
-                products.get(j + 1) = temp;
-            }
-        }
-    }
-}
-
-void InventoryManager::sortProductsByStock()
-{
-    int n = products.getSize();
-
-    for (int i = 0; i < n - 1; i++)
-    {
-        for (int j = 0; j < n - i - 1; j++)
-        {
-            if (products.get(j)->getStock() >
-                products.get(j + 1)->getStock())
-            {
-                Product* temp = products.get(j);
-                products.get(j) = products.get(j + 1);
-                products.get(j + 1) = temp;
-            }
-        }
-    }
-}
-
 
 Product* InventoryManager::findProduct(int id)
 {
@@ -169,6 +131,74 @@ Product* InventoryManager::getProduct(int index)
         return nullptr;
 
     return products.get(index);
+}
+
+bool InventoryManager::getSortedProducts(
+    DynamicArray<Product*>& sorted,
+    char sortKey,
+    char sortOrder)
+{
+    sortKey = static_cast<char>(toupper(sortKey));
+    sortOrder = static_cast<char>(toupper(sortOrder));
+
+    if ((sortKey != 'P' && sortKey != 'S') ||
+        (sortOrder != 'A' && sortOrder != 'D'))
+    {
+        return false;
+    }
+
+    // Copy product pointers; do not rearrange the original catalogue.
+    for (int i = 0; i < products.getSize(); i++)
+    {
+        sorted.add(products.get(i));
+    }
+
+    // Bubble sort the copied pointers.
+    for (int i = 0; i < sorted.getSize() - 1; i++)
+    {
+        for (int j = 0; j < sorted.getSize() - i - 1; j++)
+        {
+            Product* first = sorted.get(j);
+            Product* second = sorted.get(j + 1);
+
+            int firstValue;
+            int secondValue;
+
+            if (sortKey == 'P')
+            {
+                firstValue = first->getPrice();
+                secondValue = second->getPrice();
+            }
+            else
+            {
+                firstValue = first->getStock();
+                secondValue = second->getStock();
+            }
+
+            bool shouldSwap = false;
+
+            if (sortOrder == 'A' && firstValue > secondValue)
+                shouldSwap = true;
+
+            if (sortOrder == 'D' && firstValue < secondValue)
+                shouldSwap = true;
+
+            // Equal prices/stocks are ordered by Product ID ascending.
+            if (firstValue == secondValue &&
+                first->getProductID() > second->getProductID())
+            {
+                shouldSwap = true;
+            }
+
+            if (shouldSwap)
+            {
+                sorted.get(j) = second;
+                sorted.get(j + 1) = first;
+            }
+        }
+    }
+
+    return true;
 }
 
 InventoryManager::~InventoryManager()
