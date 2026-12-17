@@ -72,6 +72,70 @@ bool InventoryManager::removeProduct(int id)
     return true;
 }
 
+void InventoryManager::updateProduct(int productID, int newPrice, int newStock)
+{
+    int index = searchByID(productID);
+
+    if (index == -1)
+        return;
+
+    if (newPrice <= 0 || newStock < 0)
+        return;
+
+    products.get(index)->setPrice(newPrice);
+    products.get(index)->setStock(newStock);
+}
+
+void InventoryManager::restockProduct(int productID, int quantity)
+{
+    int index = searchByID(productID);
+
+    if (index == -1 || quantity <= 0)
+        return;
+
+    int newStock = products.get(index)->getStock() + quantity;
+
+    products.get(index)->setStock(newStock);
+}
+
+void InventoryManager::sortProductsByPrice()
+{
+    int n = products.getSize();
+
+    for (int i = 0; i < n - 1; i++)
+    {
+        for (int j = 0; j < n - i - 1; j++)
+        {
+            if (products.get(j)->getPrice() >
+                products.get(j + 1)->getPrice())
+            {
+                Product* temp = products.get(j);
+                products.get(j) = products.get(j + 1);
+                products.get(j + 1) = temp;
+            }
+        }
+    }
+}
+
+void InventoryManager::sortProductsByStock()
+{
+    int n = products.getSize();
+
+    for (int i = 0; i < n - 1; i++)
+    {
+        for (int j = 0; j < n - i - 1; j++)
+        {
+            if (products.get(j)->getStock() >
+                products.get(j + 1)->getStock())
+            {
+                Product* temp = products.get(j);
+                products.get(j) = products.get(j + 1);
+                products.get(j + 1) = temp;
+            }
+        }
+    }
+}
+
 InventoryManager::~InventoryManager()
 {
     for (int i = 0; i < products.getSize(); i++)
