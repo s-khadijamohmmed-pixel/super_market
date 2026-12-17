@@ -11,13 +11,13 @@ private:
     int productID;
     string name;
     string category;
-    double price;
+    int price;
     int stock;
 
 public:
 
 
-    Product(int id, string n, string c, double p, int s)
+    Product(int id, string n, string c, int p, int s)
     {
         productID = id;
         name = n;
@@ -41,7 +41,7 @@ public:
         return category;
     }
 
-    double getPrice()
+    int getPrice()
     {
         return price;
     }
@@ -61,7 +61,7 @@ public:
         category = c;
     }
 
-    void setPrice(double p)
+    void setPrice(int p)
     {
         price = p;
     }
