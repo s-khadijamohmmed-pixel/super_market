@@ -25,8 +25,12 @@ public:
     int getSize();
     Product* getProduct(int index);
 
-    void sortProductsByPrice();
-    void sortProductsByStock();
+    
+    bool getSortedProducts(
+        DynamicArray<Product*>& sorted,
+        char sortKey,
+        char sortOrder
+    );
 
     ~InventoryManager();
 };
