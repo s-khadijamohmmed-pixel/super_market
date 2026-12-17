@@ -4,7 +4,7 @@
 
 #include <string>
 #include "DynamicArray.h"
-#include "Counter.h"
+#include "counter code .h"
 #include "InventoryManager.h"
 #include "EventsList.h"
 
