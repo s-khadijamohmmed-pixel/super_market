@@ -1,7 +1,7 @@
 
 
-#include "TransactionLine.cpp"
-#include "LinkedList.h"
+#include "transactionLine.cpp"
+#include "LinkedList.cpp"
 
 
 using namespace std;
