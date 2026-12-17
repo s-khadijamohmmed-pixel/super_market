@@ -79,6 +79,11 @@ public:
     int getSize() {
         return heap.getSize();
     }
+    // get the item at a position of the heap array, used for printing
+    T* getAt(int index)
+    {
+        return heap.get(index);
+    }
 };
 
 #endif

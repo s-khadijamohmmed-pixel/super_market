@@ -97,6 +97,17 @@ public:
 	{
 		return size;
 	}
+
+	// get the customer at a position (0 = front), used for printing
+	T* getAt(int index)
+	{
+		Node* cur = head;
+		for (int i = 0; i < index && cur != 0; i++)
+			cur = cur->next;
+		if (cur == 0)
+			return 0;
+		return cur->item;
+	}
 };
 
 #endif

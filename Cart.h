@@ -5,7 +5,11 @@
 struct Cartline {
 	int productID;
 	int quantity;
+	int accepted;   
+	int price;      
 };
+
+
 
 class Cart {
 public :
@@ -23,6 +27,8 @@ public :
 		Cartline line;
 		line.productID = productID;
 		line.quantity = quantity;
+		line.accepted = 0;
+		line.price = 0;
 		lines.add(line);
 		totalItems = totalItems + quantity;
 	}
