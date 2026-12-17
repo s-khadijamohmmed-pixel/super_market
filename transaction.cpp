@@ -39,7 +39,7 @@ public:
 
     void addLine(TransactionLine line)
     {
-        acceptedLines.push_back(line);
+        acceptedLines.insertLast(line);
         billTotal += line.getSubtotal();
     }
 
