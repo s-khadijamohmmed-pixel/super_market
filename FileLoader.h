@@ -1,6 +1,11 @@
+
 #ifndef FILELOADER_H
 #define FILELOADER_H
+
 #include <string>
+#include "DynamicArray.h"
+#include "Counter.h"
+#include "InventoryManager.h"
 #include "EventsList.h"
 
 using namespace std;
@@ -15,17 +20,13 @@ struct SimulationSettings
     int autoEscalation;
 };
 
-class CountersList;
-class ProductCatalogue;
-
 class FileLoader
 {
 public:
-
     static bool loadFile(
         string fileName,
-        CountersList& counters,
-        ProductCatalogue& products,
+        DynamicArray<Counter*>& counters,
+        InventoryManager& products,
         EventsList& events,
         SimulationSettings& settings
     );
