@@ -26,7 +26,7 @@ public:
     int productID;
     string productName;
     string category;
-    double price;
+    int price;
     int stock;
 
     // other event information
