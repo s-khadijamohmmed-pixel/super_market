@@ -88,21 +88,32 @@ void Simulation::executeEvents()
             checkIn(event);
             break;
 
-        case 'L':
+        
+case 'L':
+{
+    Customer* c = findCustomer(allCustomers, event.customerID);
+
+    if (c != nullptr && c->Status == WAITING)
+    {
+        bool removed = false;
+
+        if (c->type == EXPRESS)
         {
-            Customer* c = findCustomer(allCustomers, event.customerID);
-
-            if (c != nullptr && c->Status == WAITING)
-            {
-                for (int i = 0; i < counters.getSize(); i++)
-                {
-                    leave(c, counters.get(i)->getWaitingQueue(), expressQueue);
-                }
-
-                leave(c, *(new Queue<Customer>()), expressQueue);
-            }
-            break;
+            removed = expressQueue.remove(c);
         }
+        else if (c->counterid > 0)
+        {
+            removed = counters.get(c->counterid - 1)
+                ->getWaitingQueue().remove(c);
+        }
+
+        if (removed)
+            c->setLeft();
+    }
+
+    break;
+}
+
 
         case 'U':
         {
