@@ -136,6 +136,41 @@ void InventoryManager::sortProductsByStock()
     }
 }
 
+
+Product* InventoryManager::findProduct(int id)
+{
+    int index = searchByID(id);
+
+    if (index == -1)
+        return nullptr;
+
+    return products.get(index);
+}
+
+Product* InventoryManager::findProductByName(string name)
+{
+    for (int i = 0; i < products.getSize(); i++)
+    {
+        if (products.get(i)->getName() == name)
+            return products.get(i);
+    }
+
+    return nullptr;
+}
+
+int InventoryManager::getSize()
+{
+    return products.getSize();
+}
+
+Product* InventoryManager::getProduct(int index)
+{
+    if (index < 0 || index >= products.getSize())
+        return nullptr;
+
+    return products.get(index);
+}
+
 InventoryManager::~InventoryManager()
 {
     for (int i = 0; i < products.getSize(); i++)
