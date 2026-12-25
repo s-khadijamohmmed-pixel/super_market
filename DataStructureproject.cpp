@@ -1,3 +1,4 @@
+
 #include <iostream>
 #include <limits>
 #include "Simulation.h"
@@ -11,7 +12,7 @@ int main()
     EventsList events;
     SimulationSettings settings;
 
-    int runMode;
+    int runMode = 0;
 
     cout << "Choose simulation mode:\n";
     cout << "1. Silent mode\n";
@@ -32,3 +33,31 @@ int main()
         counters,
         products,
         events,
+        settings))
+    {
+        cout << "Error loading input file." << endl;
+        for (int i = 0; i < counters.getSize(); ++i)
+            delete counters.get(i);
+        return 1;
+    }
+
+    {
+        Simulation simulation(
+            counters,
+            products,
+            events,
+            settings
+        );
+
+        simulation.run(runMode == 2);
+
+        simulation.generateOutput("output.txt");
+    }
+
+    for (int i = 0; i < counters.getSize(); i++)
+        delete counters.get(i);
+
+    cout << "Simulation completed." << endl;
+
+    return 0;
+}
