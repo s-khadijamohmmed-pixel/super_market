@@ -514,6 +514,7 @@ void Simulation::logOperation(const string& message)
     operationLogs.add(message);
 }
 
+
 void Simulation::generateOutput(string filename)
 {
     ofstream out(filename);
@@ -524,9 +525,12 @@ void Simulation::generateOutput(string filename)
     DynamicArray<Customer*> done;
 
     for (int i = 0; i < allCustomers.getSize(); ++i)
+    {
         if (allCustomers.get(i)->Status == DONE)
             done.add(allCustomers.get(i));
+    }
 
+    // Sort customers by Finish Time
     for (int i = 1; i < done.getSize(); ++i)
     {
         Customer* key = done.get(i);
@@ -541,40 +545,76 @@ void Simulation::generateOutput(string filename)
         done.get(j + 1) = key;
     }
 
+    // Customer lines
     out << "FT ID CT WT ST ITEMS TOTAL STATUS\n";
 
     for (int i = 0; i < done.getSize(); ++i)
     {
         Customer* c = done.get(i);
 
-        out << c->finishTime << ' ' << c->id << ' ' << c->checkInTime << ' '
-            << c->waitingTime << ' ' << c->serviceTime << ' ' << c->accepteditems
-            << ' ' << c->billtotal << ' ' << (c->undone ? "UNDONE" : "OK") << '\n';
+        out << c->finishTime << ' ' << c->id << ' '
+            << c->checkInTime << ' ' << c->waitingTime << ' '
+            << c->serviceTime << ' ' << c->accepteditems << ' '
+            << c->billtotal << ' '
+            << (c->undone ? "UNDONE" : "OK") << '\n';
     }
 
+    // Operations log
     out << "\n--- Operations ---\n";
 
     for (int i = 0; i < operationLogs.getSize(); ++i)
         out << operationLogs.get(i) << '\n';
 
+    // Sort reports
     for (int i = 0; i < sortReports.getSize(); ++i)
         out << sortReports.get(i) << '\n';
 
+    // Customer statistics
     CustomerStats s = countStats(allCustomers);
 
+    // Counter statistics
+    int totalCounters = counters.getSize();
+    int expressCounters = 0;
+    int regularCounters = 0;
+
+    for (int i = 0; i < counters.getSize(); ++i)
+    {
+        if (counters.get(i)->getType() == CounterType::EXPRESS)
+            expressCounters++;
+        else
+            regularCounters++;
+    }
+
+    // Final statistics
     out << "\n--- Statistics ---\n"
-        << "Customers: " << s.total << " [Express: " << s.express
+
+        << "Customers: " << s.total
+        << " [Express: " << s.express
         << ", Regular: " << s.regular << "]\n"
-        << "Served: " << s.served << ", Unserved: " << s.unserved
+
+        << "Served: " << s.served
+        << ", Unserved: " << s.unserved
         << ", Left: " << s.left << '\n'
+
+        << "Counters: " << totalCounters
+        << " [Express: " << expressCounters
+        << ", Standard: " << regularCounters << "]\n"
+
         << fixed << setprecision(2)
+
         << "Average wait: " << s.avgWait << '\n'
         << "Average service: " << s.avgService << '\n'
-        << "Auto-escalated: " << s.autoCount << " (" << s.autoPercent << "%)\n"
-        << "Transactions: " << transactionsCreated << ", Undone: "
-        << transactionsUndone << ", Revenue: " << totalRevenue << '\n'
+
+        << "Auto-escalated: " << s.autoCount
+        << " (" << s.autoPercent << "%)\n"
+
+        << "Transactions: " << transactionsCreated
+        << ", Undone: " << transactionsUndone
+        << ", Revenue: " << totalRevenue << '\n'
+
         << "Rejected units: " << s.rejectedUnits << '\n';
 
+    // Zero-stock products
     out << "\nZero-stock products:\n";
 
     for (int i = 0; i < products.getSize(); ++i)
@@ -582,6 +622,10 @@ void Simulation::generateOutput(string filename)
         Product* p = products.getProduct(i);
 
         if (p && p->getStock() == 0)
-            out << p->getProductID() << ' ' << p->getName() << '\n';
+        {
+            out << p->getProductID() << ' '
+                << p->getName() << '\n';
+        }
     }
 }
+
