@@ -52,11 +52,20 @@ private:
 
 public:
     Simulation(DynamicArray<Counter*>& counters, InventoryManager& products,
-               EventsList& events, SimulationSettings settings);
+        EventsList& events, SimulationSettings settings);
     ~Simulation();
 
     void run(bool interactive = false);
     void generateOutput(std::string filename);
+
+    // Added for the GUI
+    bool step();                    // runs one time step
+    bool isDone() const { return done; }
+    std::string statusText();
+
+private:
+    bool done = false;
+    int shownTime = 0;
 };
 
 #endif
