@@ -13,11 +13,13 @@
 class Simulation
 {
 private:
+   
     DynamicArray<Counter*>& counters;
     InventoryManager& products;
     EventsList& events;
     SimulationSettings settings;
 
+    
     DynamicArray<Customer*> allCustomers;
     PriorityQueue<Customer> expressQueue;
     Queue<Customer> pendingRegularQueue;
@@ -32,6 +34,11 @@ private:
     int transactionsUndone;
     double totalRevenue;
 
+ 
+    bool finished;
+    bool hasStepped;
+
+    
     void finishCustomers();
     void openCounters();
     void executeEvents();
@@ -51,21 +58,22 @@ private:
     void printSnapshot();
 
 public:
-    Simulation(DynamicArray<Counter*>& counters, InventoryManager& products,
-        EventsList& events, SimulationSettings settings);
+    
+    Simulation(DynamicArray<Counter*>& counters,
+               InventoryManager& products,
+               EventsList& events,
+               SimulationSettings settings);
+
     ~Simulation();
 
+   
     void run(bool interactive = false);
     void generateOutput(std::string filename);
 
-    // Added for the GUI
-    bool step();                    // runs one time step
-    bool isDone() const { return done; }
-    std::string statusText();
-
-private:
-    bool done = false;
-    int shownTime = 0;
+    
+    void step();
+    bool isFinished() const;
+    int getCurrentTime() const;
 };
 
 #endif
