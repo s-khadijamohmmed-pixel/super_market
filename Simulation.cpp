@@ -629,3 +629,50 @@ void Simulation::generateOutput(string filename)
     }
 }
 
+
+
+bool Simulation::step()
+{
+    if (done) return false;
+
+    shownTime = currentTime;
+    finishCustomers();
+    openCounters();
+    distributePendingRegularCustomers();
+    executeEvents();
+    autoEscalateCustomers();
+    assignCustomers();
+
+    done = nextEvent == events.getSize() &&
+        !hasWaitingCustomers() && !hasCustomersInService();
+    if (!done) ++currentTime;
+    return true;
+}
+
+std::string Simulation::statusText()
+{
+    CustomerStats s = countStats(allCustomers);
+    ostringstream out;
+    out << "Time step: " << shownTime << (done ? " (finished)" : "")
+        << "\nServed: " << s.served
+        << "\nUnserved: " << s.unserved
+        << "\nLeft: " << s.left
+        << "\nExpress waiting: " << expressQueue.getSize()
+        << "\nTransactions: " << transactionHistory.getSize()
+        << "\nRevenue: " << fixed << setprecision(2) << totalRevenue
+        << "\n\nCounters:";
+
+    for (int i = 0; i < counters.getSize(); ++i)
+    {
+        Counter* c = counters.get(i);
+        out << "\nC" << c->getId() << ": ";
+        if (c->getStatus() == CounterStatus::CLOSED)
+            out << "closed";
+        else if (c->isBusy() && c->getCurrentCustomer())
+            out << "serving " << c->getCurrentCustomer()->id;
+        else
+            out << "not serving";
+    }
+    return out.str();
+}
+
