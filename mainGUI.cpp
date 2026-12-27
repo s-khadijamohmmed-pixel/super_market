@@ -17,9 +17,41 @@ int main() {
         Simulation simulation(counters, products, events, settings);
 
         SimulationControls controls;
+
         controls.step = [&] { simulation.step(); };
         controls.finished = [&] { return simulation.isDone(); };
         controls.status = [&] { return simulation.statusText(); };
+
+        // BONUS CHANGE:
+        // Connect transaction history to TransactionPanel.
+        controls.getTransactions = [&]() -> DynamicArray<Transaction*>&{
+            return simulation.getAllTransactions();
+            };
+
+        // BONUS CHANGE:
+        // Connect customer statistics to StatisticsPanel.
+        controls.getStatistics = [&] {
+            return simulation.getCustomerStatistics();
+            };
+
+        // BONUS CHANGE:
+        // Connect waiting customers count to StatisticsPanel.
+        controls.getWaitingCustomers = [&] {
+            return simulation.getWaitingCustomers();
+            };
+
+        // BONUS CHANGE:
+        // Connect customers currently receiving service.
+        controls.getInServiceCustomers = [&] {
+            return simulation.getInServiceCustomers();
+            };
+
+        // BONUS CHANGE:
+        // Connect total revenue to StatisticsPanel.
+        controls.getTotalRevenue = [&] {
+            return simulation.getTotalRevenue();
+            };
+
 
         GUI(controls).run();
 

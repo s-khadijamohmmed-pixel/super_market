@@ -1,10 +1,12 @@
 
+#ifndef TRANSACTION_H
+#define TRANSACTION_H
 
 #include "transactionLine.cpp"
 #include "LinkedList.cpp"
 
-
 using namespace std;
+
 class Transaction
 {
 private:
@@ -17,6 +19,10 @@ private:
     LinkedList<TransactionLine> acceptedLines;
     double billTotal;
 
+    // BONUS CHANGE:
+    // Stores whether this transaction has been undone.
+    bool undone;
+
 public:
 
     Transaction()
@@ -26,6 +32,7 @@ public:
         counterID = 0;
         finishTime = 0;
         billTotal = 0;
+        undone = false;
     }
 
     Transaction(int transNum, int custID, int countID, int time)
@@ -35,6 +42,7 @@ public:
         counterID = countID;
         finishTime = time;
         billTotal = 0;
+        undone = false;
     }
 
     void addLine(TransactionLine line)
@@ -43,34 +51,49 @@ public:
         billTotal += line.getSubtotal();
     }
 
-    int getTransactionNumber()
+    int getTransactionNumber() const
     {
         return transactionNumber;
     }
 
-    int getCustomerID()
+    int getCustomerID() const
     {
         return customerID;
     }
 
-    int getCounterID()
+    int getCounterID() const
     {
         return counterID;
     }
 
-    int getFinishTime()
+    int getFinishTime() const
     {
         return finishTime;
     }
 
-    double getBillTotal()
+    double getBillTotal() const
     {
         return billTotal;
     }
 
     LinkedList<TransactionLine>& getAcceptedLines()
-{
-    return acceptedLines;
-}
+    {
+        return acceptedLines;
+    }
 
+    // BONUS CHANGE:
+    // Returns whether this transaction has been undone.
+    bool isUndone() const
+    {
+        return undone;
+    }
+
+    // BONUS CHANGE:
+    // Marks the transaction as undone without deleting its data.
+    void setUndone()
+    {
+        undone = true;
+    }
 };
+
+#endif
