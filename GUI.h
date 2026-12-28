@@ -2,12 +2,25 @@
 #include <SFML/Graphics.hpp>
 #include <functional>
 #include <string>
+// BONUS CHANGE:
+#include "DynamicArray.h"
+#include "CustomerStats.h"
+
+// BONUS CHANGE:
+#include "TransactionPanel.h"
+#include "StatisticsPanel.h"
 
 // Connect these to Member 1's simulation (done in mainGUI.cpp)
 struct SimulationControls {
     std::function<void()> step;            // advance ONE time step
     std::function<bool()> finished;        // true when nothing is left
     std::function<std::string()> status;   // text for the dashboard
+    // BONUS CHANGE:
+    std::function<DynamicArray<Transaction*>& ()> getTransactions;
+    std::function<CustomerStats()> getStatistics;
+    std::function<int()> getWaitingCustomers;
+    std::function<int()> getInServiceCustomers;
+    std::function<double()> getTotalRevenue;
 };
 
 class GUI {
@@ -26,6 +39,9 @@ private:
     void drawText(const std::string& s, sf::Vector2f pos, unsigned size = 18);
 
     SimulationControls sim;
+    // BONUS CHANGE:
+    TransactionPanel transactionPanel;
+    StatisticsPanel statisticsPanel;
     sf::RenderWindow window;
     sf::Font font;
     bool playing = false;

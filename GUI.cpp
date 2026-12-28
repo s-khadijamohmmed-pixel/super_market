@@ -91,9 +91,24 @@ void GUI::draw() {
     drawText("Supermarket Simulation", {20.f, 15.f}, 28);
     drawBox({{20.f, 65.f}, {640.f, 495.f}}, panel);    // store view
     drawBox({{680.f, 65.f}, {300.f, 495.f}}, panel);   // statistics
-    drawText("Store / Queues", {35.f, 75.f});
-    drawText("Statistics", {695.f, 75.f});
-    drawText(sim.status(), {695.f, 115.f});
+    // BONUS CHANGE:
+ // Display transaction history in the left panel.
+    transactionPanel.draw(
+        window,
+        font,
+        sim.getTransactions()
+    );
+
+    // BONUS CHANGE:
+    // Display customer statistics in the right panel.
+    statisticsPanel.draw(
+        window,
+        font,
+        sim.getStatistics(),
+        sim.getWaitingCustomers(),
+        sim.getInServiceCustomers(),
+        sim.getTotalRevenue()
+    );
 
     for (const auto& r : {playBtn, stepBtn, slowBtn, fastBtn})
         drawBox(r, button);

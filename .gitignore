@@ -1,0 +1,14 @@
+# Visual Studio temporary files
+.vs/
+*.user
+
+# Build output
+Debug/
+Release/
+x64/
+x86/
+*.obj
+*.pdb
+*.idb
+*.tlog/
+*.log

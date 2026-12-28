@@ -8,18 +8,26 @@
 using namespace std;
 
 Simulation::Simulation(DynamicArray<Counter*>& c, InventoryManager& p,
-                       EventsList& e, SimulationSettings s)
+    EventsList& e, SimulationSettings s)
     : counters(c), products(p), events(e), settings(s),
-      currentTime(0), nextEvent(0), transactionsCreated(0),
-      transactionsUndone(0), totalRevenue(0.0) {}
+    currentTime(0), nextEvent(0), transactionsCreated(0),
+    transactionsUndone(0), totalRevenue(0.0) {
+}
 
 Simulation::~Simulation()
 {
+    // Delete all customers created during the simulation.
     for (int i = 0; i < allCustomers.getSize(); ++i)
         delete allCustomers.get(i);
 
-    while (!transactionHistory.isEmpty())
-        delete transactionHistory.pop();
+    // BONUS CHANGE:
+    // Delete every transaction exactly once, including undone transactions.
+    // The Stack stores non-owning pointers to these same transactions.
+    for (int i = 0; i < allTransactions.getSize(); ++i)
+        delete allTransactions.get(i);
+
+    // Do not delete transaction pointers from transactionHistory here.
+    // The Stack destructor only deletes its own nodes.
 }
 
 void Simulation::run(bool interactive)
@@ -34,8 +42,8 @@ void Simulation::run(bool interactive)
         assignCustomers();
 
         bool finished = nextEvent == events.getSize() &&
-                        !hasWaitingCustomers() &&
-                        !hasCustomersInService();
+            !hasWaitingCustomers() &&
+            !hasCustomersInService();
 
         if (interactive)
             printSnapshot();
@@ -57,7 +65,7 @@ void Simulation::run(bool interactive)
 void Simulation::printSnapshot()
 {
     std::cout << "\n======== Timestep " << currentTime
-              << " ========\n";
+        << " ========\n";
 
     for (int i = 0; i < counters.getSize(); ++i)
         counters.get(i)->printStatus();
@@ -80,7 +88,7 @@ void Simulation::printSnapshot()
                 std::cout << " ";
 
             std::cout << "[" << customer->id << " -> C"
-                      << counter->getId() << "]";
+                << counter->getId() << "]";
             anyInService = true;
         }
     }
@@ -90,12 +98,12 @@ void Simulation::printSnapshot()
 
     CustomerStats stats = countStats(allCustomers);
     std::cout << "\nDone so far: " << stats.served
-              << "   Transactions: " << transactionHistory.getSize()
-              << "\n";
+        << "   Transactions: " << transactionHistory.getSize()
+        << "\n";
 
     const int lowStockThreshold = 15;
     std::cout << "Low/zero stock (" << lowStockThreshold
-              << " or less): ";
+        << " or less): ";
 
     bool foundLowStock = false;
 
@@ -109,8 +117,8 @@ void Simulation::printSnapshot()
                 std::cout << ", ";
 
             std::cout << product->getProductID() << " "
-                      << product->getName() << " ("
-                      << product->getStock() << ")";
+                << product->getName() << " ("
+                << product->getStock() << ")";
             foundLowStock = true;
         }
     }
@@ -159,10 +167,10 @@ Counter* Simulation::chooseRegularCounter()
 
         if (!best || c->getLoad() < best->getLoad() ||
             (c->getLoad() == best->getLoad() &&
-             ((c->getType() == CounterType::REGULAR &&
-               best->getType() == CounterType::EXPRESS) ||
-              (c->getType() == best->getType() &&
-               c->getId() < best->getId()))))
+                ((c->getType() == CounterType::REGULAR &&
+                    best->getType() == CounterType::EXPRESS) ||
+                    (c->getType() == best->getType() &&
+                        c->getId() < best->getId()))))
             best = c;
     }
 
@@ -230,7 +238,7 @@ void Simulation::executeEvents()
                     : pendingRegularQueue.remove(c);
 
                 for (int i = 0; !removed && c->type == REGULAR &&
-                     i < counters.getSize(); ++i)
+                    i < counters.getSize(); ++i)
                     removed = counters.get(i)->getWaitingQueue().remove(c);
 
                 if (removed)
@@ -249,7 +257,7 @@ void Simulation::executeEvents()
 
                 for (int i = 0; !moved && i < counters.getSize(); ++i)
                     moved = urgent(c, counters.get(i)->getWaitingQueue(),
-                                   expressQueue);
+                        expressQueue);
             }
             break;
         }
@@ -332,7 +340,7 @@ void Simulation::processProductEvent(const Event& e)
     {
         if (p)
             msg << "FIND " << p->getProductID() << " " << p->getName()
-                << " price=" << p->getPrice() << " stock=" << p->getStock();
+            << " price=" << p->getPrice() << " stock=" << p->getStock();
         else
             msg << "PRODUCT NOT FOUND";
     }
@@ -357,7 +365,7 @@ void Simulation::processSortEvent(const Event& e)
     {
         Product* p = sorted.get(i);
         report << p->getProductID() << " " << p->getName() << " "
-               << p->getPrice() << " " << p->getStock() << "\n";
+            << p->getPrice() << " " << p->getStock() << "\n";
     }
 
     sortReports.add(report.str());
@@ -387,7 +395,7 @@ void Simulation::startService(Counter* c, Customer* customer)
         return;
 
     customer->startService(currentTime, c->getId(), settings.paymentDuration,
-                           settings.baggingDuration, c->getServiceSpeed());
+        settings.baggingDuration, c->getServiceSpeed());
 
     c->assignCustomer(customer);
 }
@@ -424,11 +432,11 @@ void Simulation::assignCustomers()
 void Simulation::autoEscalateCustomers()
 {
     autoEscalate(pendingRegularQueue, expressQueue,
-                 currentTime, settings.autoEscalation);
+        currentTime, settings.autoEscalation);
 
     for (int i = 0; i < counters.getSize(); ++i)
         autoEscalate(counters.get(i)->getWaitingQueue(), expressQueue,
-                     currentTime, settings.autoEscalation);
+            currentTime, settings.autoEscalation);
 }
 
 void Simulation::createTransaction(Customer* c)
@@ -437,7 +445,7 @@ void Simulation::createTransaction(Customer* c)
         return;
 
     Transaction* t = new Transaction(++transactionsCreated, c->id,
-                                     c->counterid, c->finishTime);
+        c->counterid, c->finishTime);
 
     for (int i = 0; i < c->cart.lines.getSize(); ++i)
     {
@@ -448,6 +456,12 @@ void Simulation::createTransaction(Customer* c)
     }
 
     totalRevenue += t->getBillTotal();
+
+    // BONUS CHANGE:
+    // Keep every transaction in the complete history for the GUI panel.
+    allTransactions.add(t);
+
+    // Keep active transactions in the Stack for LIFO Undo operations.
     transactionHistory.push(t);
 }
 
@@ -479,13 +493,18 @@ void Simulation::undoTransaction()
     totalRevenue -= t->getBillTotal();
     ++transactionsUndone;
 
+    // BONUS CHANGE:
+    // Mark the transaction as undone but keep its data in allTransactions.
+    t->setUndone();
+
     Customer* c = findCustomer(allCustomers, t->getCustomerID());
 
     if (c)
         c->setUndone();
 
     logOperation(msg.str());
-    delete t;
+
+    // Do NOT delete t here. It is still needed by the transaction history panel.
 }
 
 bool Simulation::hasWaitingCustomers()
@@ -675,4 +694,61 @@ std::string Simulation::statusText()
     }
     return out.str();
 }
+
+
+
+// ============================================================
+// BONUS CHANGE: GUI DATA GETTERS
+// These functions provide simulation data to the GUI panels.
+// ============================================================
+
+// Returns the complete transaction history,
+// including transactions that were undone.
+DynamicArray<Transaction*>& Simulation::getAllTransactions()
+{
+    return allTransactions;
+}
+
+// Returns the current customer statistics.
+CustomerStats Simulation::getCustomerStatistics()
+{
+    return countStats(allCustomers);
+}
+
+// Counts customers waiting in all queues.
+int Simulation::getWaitingCustomers()
+{
+    int waiting = 0;
+
+    waiting += expressQueue.getSize();
+    waiting += pendingRegularQueue.getSize();
+
+    for (int i = 0; i < counters.getSize(); i++)
+    {
+        waiting += counters.get(i)->getQueueSize();
+    }
+
+    return waiting;
+}
+
+// Counts customers currently receiving service.
+int Simulation::getInServiceCustomers()
+{
+    int inService = 0;
+
+    for (int i = 0; i < counters.getSize(); i++)
+    {
+        if (counters.get(i)->isBusy())
+            inService++;
+    }
+
+    return inService;
+}
+
+// Returns the current total revenue.
+double Simulation::getTotalRevenue()
+{
+    return totalRevenue;
+}
+
 

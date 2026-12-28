@@ -13,17 +13,22 @@
 class Simulation
 {
 private:
-   
+
     DynamicArray<Counter*>& counters;
     InventoryManager& products;
     EventsList& events;
     SimulationSettings settings;
 
-    
     DynamicArray<Customer*> allCustomers;
     PriorityQueue<Customer> expressQueue;
     Queue<Customer> pendingRegularQueue;
+
+    // Keeps active transactions in LIFO order for Undo operations.
     Stack<Transaction*> transactionHistory;
+
+    // BONUS CHANGE:
+    // Stores all transactions, including undone transactions.
+    DynamicArray<Transaction*> allTransactions;
 
     DynamicArray<std::string> operationLogs;
     DynamicArray<std::string> sortReports;
@@ -34,11 +39,14 @@ private:
     int transactionsUndone;
     double totalRevenue;
 
- 
+    // Existing variables. Kept to avoid breaking other code.
     bool finished;
     bool hasStepped;
 
-    
+    // GUI simulation state.
+    bool done;
+    int shownTime;
+
     void finishCustomers();
     void openCounters();
     void executeEvents();
@@ -58,22 +66,47 @@ private:
     void printSnapshot();
 
 public:
-    
-    Simulation(DynamicArray<Counter*>& counters,
-               InventoryManager& products,
-               EventsList& events,
-               SimulationSettings settings);
+
+    Simulation(
+        DynamicArray<Counter*>& counters,
+        InventoryManager& products,
+        EventsList& events,
+        SimulationSettings settings
+    );
 
     ~Simulation();
 
-   
     void run(bool interactive = false);
     void generateOutput(std::string filename);
 
-    
-    void step();
+    // GUI control and status.
+    bool step();
+    bool isDone() const;
+    std::string statusText();
+
+    // Existing interface.
     bool isFinished() const;
     int getCurrentTime() const;
+
+    // BONUS CHANGE:
+    // Provides transaction history to the GUI.
+    DynamicArray<Transaction*>& getAllTransactions();
+
+    // BONUS CHANGE:
+    // Provides customer statistics to the GUI.
+    CustomerStats getCustomerStatistics();
+
+    // BONUS CHANGE:
+    // Returns the number of waiting customers.
+    int getWaitingCustomers();
+
+    // BONUS CHANGE:
+    // Returns the number of customers currently being served.
+    int getInServiceCustomers();
+
+    // BONUS CHANGE:
+    // Returns current total revenue.
+    double getTotalRevenue();
 };
 
 #endif
