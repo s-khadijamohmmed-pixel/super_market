@@ -6,7 +6,7 @@
 
 GUI::GUI(SimulationControls controls)
     : sim(std::move(controls)),
-      window(sf::VideoMode({1000u, 650u}), "Supermarket Simulation")
+      window(sf::VideoMode({1000u, 650u}), "Supermarket Rush")
 {
     window.setFramerateLimit(60);
 
@@ -58,18 +58,18 @@ void GUI::handleEvents()
             if (mouse->button != sf::Mouse::Button::Left)
                 continue;
 
-            sf::Vector2f p = window.mapPixelToCoords(mouse->position);
+            sf::Vector2f position = window.mapPixelToCoords(mouse->position);
 
-            if (playBtn.contains(p))
+            if (playBtn.contains(position))
                 togglePlay();
 
-            if (stepBtn.contains(p))
+            if (stepBtn.contains(position))
                 stepOnce();
 
-            if (slowBtn.contains(p))
+            if (slowBtn.contains(position))
                 changeSpeed(0.5f);
 
-            if (fastBtn.contains(p))
+            if (fastBtn.contains(position))
                 changeSpeed(2.f);
         }
     }
@@ -135,15 +135,32 @@ void GUI::drawText(const std::string& s, sf::Vector2f pos, unsigned size)
 
 void GUI::draw()
 {
-    const sf::Color panel(40, 48, 66);
-    const sf::Color button(52, 110, 200);
+    sf::Color background(22, 27, 38);
+    sf::Color panel(40, 48, 66);
+    sf::Color button(52, 110, 200);
 
-    window.clear(sf::Color(22, 27, 38));
+    window.clear(background);
 
-    drawText("Supermarket Simulation", {20.f, 15.f}, 28);
+    drawText("SUPERMARKET RUSH", {20.f, 12.f}, 27);
 
-    drawBox({{20.f, 65.f}, {640.f, 495.f}}, panel);
-    drawBox({{680.f, 65.f}, {300.f, 495.f}}, panel);
+    drawBox({{20.f, 55.f}, {960.f, 45.f}}, panel);
+
+    if (sim.getStatistics)
+    {
+        CustomerStats stats = sim.getStatistics();
+
+        std::string information =
+            "Customers: " + std::to_string(stats.total) +
+            "     Waiting: " + std::to_string(
+                sim.getWaitingCustomers ? sim.getWaitingCustomers() : 0) +
+            "     In Service: " + std::to_string(
+                sim.getInServiceCustomers ? sim.getInServiceCustomers() : 0) +
+            "     Done: " + std::to_string(stats.served) +
+            "     Revenue: " + std::to_string(
+                sim.getTotalRevenue ? sim.getTotalRevenue() : 0);
+
+        drawText(information, {32.f, 68.f}, 15);
+    }
 
     if (sim.getCounters && sim.getExpressQueue)
     {
@@ -164,25 +181,68 @@ void GUI::draw()
         );
     }
 
-    for (const auto& r : {playBtn, stepBtn, slowBtn, fastBtn})
-        drawBox(r, button);
+    if (sim.getTransactions)
+    {
+        transactionPanel.draw(
+            window,
+            font,
+            sim.getTransactions()
+        );
+    }
 
-    drawText(playing ? "Pause" : "Play", {60.f, 592.f});
-    drawText("Step", {208.f, 592.f});
-    drawText("-", {349.f, 592.f});
-    drawText("+", {528.f, 592.f});
+    if (sim.getStatistics &&
+        sim.getWaitingCustomers &&
+        sim.getInServiceCustomers &&
+        sim.getTotalRevenue)
+    {
+        statisticsPanel.draw(
+            window,
+            font,
+            sim.getStatistics(),
+            sim.getWaitingCustomers(),
+            sim.getInServiceCustomers(),
+            sim.getTotalRevenue()
+        );
+    }
 
-    std::string s = std::to_string(speed);
+    drawText("LEGEND", {20.f, 550.f}, 13);
 
-    drawText(s.substr(0, 4) + " steps/s", {393.f, 592.f});
+    drawBox({{85.f, 553.f}, {12.f, 12.f}}, sf::Color(45, 160, 100));
+    drawText("Free", {103.f, 550.f}, 12);
+
+    drawBox({{155.f, 553.f}, {12.f, 12.f}}, sf::Color(220, 150, 45));
+    drawText("Busy", {173.f, 550.f}, 12);
+
+    drawBox({{230.f, 553.f}, {12.f, 12.f}}, sf::Color(160, 90, 190));
+    drawText("Break", {248.f, 550.f}, 12);
+
+    drawBox({{310.f, 553.f}, {12.f, 12.f}}, sf::Color(100, 105, 115));
+    drawText("Closed", {328.f, 550.f}, 12);
+
+    drawBox({{400.f, 553.f}, {12.f, 12.f}}, sf::Color(100, 190, 240));
+    drawText("Regular", {418.f, 550.f}, 12);
+
+    drawBox({{490.f, 553.f}, {12.f, 12.f}}, sf::Color(230, 100, 120));
+    drawText("Express", {508.f, 550.f}, 12);
+
+    drawBox(playBtn, button);
+    drawBox(stepBtn, button);
+    drawBox(slowBtn, button);
+    drawBox(fastBtn, button);
+
+    drawText(playing ? "Pause" : "Play", {60.f, 592.f}, 17);
+    drawText("Step", {208.f, 592.f}, 17);
+    drawText("-", {349.f, 592.f}, 20);
+    drawText("+", {528.f, 592.f}, 20);
+
     drawText(
-        "Space: play/pause   Right: step   Up/Down: speed",
-        {580.f, 595.f},
-        15
+        std::to_string(speed).substr(0, 4) + " steps/s",
+        {393.f, 592.f},
+        14
     );
 
     if (sim.status)
-        drawText(sim.status(), {20.f, 535.f}, 14);
+        drawText(sim.status(), {580.f, 592.f}, 12);
 
     window.display();
 }
