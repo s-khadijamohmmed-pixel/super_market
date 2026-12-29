@@ -1,20 +1,33 @@
+
 #include "TransactionPanel.h"
 #include "transaction.cpp"
 #include <sstream>
+#include <iomanip>
 
 void TransactionPanel::draw(
     sf::RenderWindow& window,
     sf::Font& font,
     DynamicArray<Transaction*>& transactions)
 {
-    sf::Text title(font, "TRANSACTION HISTORY", 18);
-    title.setPosition({35.f, 75.f});
+    float x = 635.f;
+    float y = 530.f;
+
+    sf::RectangleShape panel({340.f, 100.f});
+    panel.setPosition({x, y});
+    panel.setFillColor(sf::Color(35, 43, 58));
+    panel.setOutlineColor(sf::Color(80, 150, 220));
+    panel.setOutlineThickness(2.f);
+    window.draw(panel);
+
+    sf::Text title(font, "RECENT TRANSACTIONS", 15);
+    title.setPosition({x + 12.f, y + 8.f});
     title.setFillColor(sf::Color::White);
     window.draw(title);
 
-    float y = 110.f;
+    int shown = 0;
 
-    for (int i = transactions.getSize() - 1; i >= 0; i--)
+    for (int i = transactions.getSize() - 1;
+         i >= 0 && shown < 3; i--)
     {
         Transaction* t = transactions.get(i);
 
@@ -23,54 +36,30 @@ void TransactionPanel::draw(
 
         std::ostringstream info;
 
-        info << "Transaction ID: " << t->getTransactionNumber()
-             << "\nCustomer ID: " << t->getCustomerID()
-             << "\nCounter ID: " << t->getCounterID()
-             << "\nBill: " << t->getBillTotal();
+        info << "T" << t->getTransactionNumber()
+             << "  Customer " << t->getCustomerID()
+             << "  Counter " << t->getCounterID()
+             << "  Bill: " << std::fixed << std::setprecision(2)
+             << t->getBillTotal();
 
-        sf::Text transactionText(font, info.str(), 13);
-        transactionText.setPosition({35.f, y});
-        transactionText.setFillColor(sf::Color::White);
-        window.draw(transactionText);
+        sf::Text details(font, info.str(), 11);
+        details.setPosition({x + 12.f, y + 34.f + shown * 19.f});
 
-        y += 65.f;
+        if (t->isUndone())
+            details.setFillColor(sf::Color(230, 100, 100));
+        else
+            details.setFillColor(sf::Color(120, 210, 150));
 
-        LinkedList<TransactionLine>& lines = t->getAcceptedLines();
+        window.draw(details);
 
-        for (int j = 0; j < lines.getSize(); j++)
-        {
-            TransactionLine& line = lines.getAt(j);
+        shown++;
+    }
 
-            std::ostringstream productInfo;
-
-            productInfo << "Product " << line.getProductID()
-                        << " x " << line.getAcceptedQuantity()
-                        << " = " << line.getSubtotal();
-
-            sf::Text productText(font, productInfo.str(), 11);
-            productText.setPosition({50.f, y});
-            productText.setFillColor(sf::Color(200, 200, 200));
-            window.draw(productText);
-
-            y += 17.f;
-        }
-
-        sf::Text statusText(
-            font,
-            t->isUndone() ? "Status: UNDONE" : "Status: ACTIVE",
-            12
-        );
-
-        statusText.setPosition({50.f, y});
-        statusText.setFillColor(
-            t->isUndone() ? sf::Color::Red : sf::Color::Green
-        );
-
-        window.draw(statusText);
-
-        y += 35.f;
-
-        if (y > 550.f)
-            break;
+    if (shown == 0)
+    {
+        sf::Text empty(font, "No transactions yet", 12);
+        empty.setPosition({x + 12.f, y + 38.f});
+        empty.setFillColor(sf::Color(160, 170, 185));
+        window.draw(empty);
     }
 }
