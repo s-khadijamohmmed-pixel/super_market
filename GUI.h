@@ -43,11 +43,15 @@ private:
     void handleEvents();
     void update(float dt);
     void draw();
+
     void togglePlay();
     void stepOnce();
     void changeSpeed(float factor);
+
     void drawBox(const sf::FloatRect& r, sf::Color color);
     void drawText(const std::string& s, sf::Vector2f pos, unsigned size = 18);
+    void drawLegend();
+    void drawTopBar();
 
     SimulationControls sim;
 
