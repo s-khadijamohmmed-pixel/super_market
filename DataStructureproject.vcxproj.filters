@@ -39,6 +39,14 @@
     <ClCompile Include="InventoryManager.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+
+  <ClCompile Include="CounterPanel.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="InventoryPanel.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    
     <ClCompile Include="product.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
@@ -53,6 +61,14 @@
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
+
+<ClInclude Include="CounterPanel.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="InventoryPanel.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+  
     <ClInclude Include="DynamicArray.h">
       <Filter>Header Files</Filter>
     </ClInclude>
