@@ -1,3 +1,4 @@
+
 #include "GUI.h"
 #include <algorithm>
 #include <stdexcept>
@@ -144,27 +145,22 @@ void GUI::draw()
     drawBox({{20.f, 65.f}, {640.f, 495.f}}, panel);
     drawBox({{680.f, 65.f}, {300.f, 495.f}}, panel);
 
-    if (sim.getTransactions)
+    if (sim.getCounters && sim.getExpressQueue)
     {
-        transactionPanel.draw(
+        counterPanel.draw(
             window,
             font,
-            sim.getTransactions()
+            sim.getCounters(),
+            sim.getExpressQueue()
         );
     }
 
-    if (sim.getStatistics &&
-        sim.getWaitingCustomers &&
-        sim.getInServiceCustomers &&
-        sim.getTotalRevenue)
+    if (sim.getInventory)
     {
-        statisticsPanel.draw(
+        inventoryPanel.draw(
             window,
             font,
-            sim.getStatistics(),
-            sim.getWaitingCustomers(),
-            sim.getInServiceCustomers(),
-            sim.getTotalRevenue()
+            sim.getInventory()
         );
     }
 
@@ -179,8 +175,11 @@ void GUI::draw()
     std::string s = std::to_string(speed);
 
     drawText(s.substr(0, 4) + " steps/s", {393.f, 592.f});
-    drawText("Space: play/pause   Right: step   Up/Down: speed",
-        {580.f, 595.f}, 15);
+    drawText(
+        "Space: play/pause   Right: step   Up/Down: speed",
+        {580.f, 595.f},
+        15
+    );
 
     if (sim.status)
         drawText(sim.status(), {20.f, 535.f}, 14);
