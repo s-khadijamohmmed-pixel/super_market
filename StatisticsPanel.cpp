@@ -1,5 +1,7 @@
+
 #include "StatisticsPanel.h"
 #include <sstream>
+#include <iomanip>
 
 void StatisticsPanel::draw(
     sf::RenderWindow& window,
@@ -9,26 +11,26 @@ void StatisticsPanel::draw(
     int inServiceCustomers,
     double totalRevenue)
 {
-    sf::Text title(font, "SIMULATION STATISTICS", 18);
-    title.setPosition({695.f, 75.f});
-    title.setFillColor(sf::Color::White);
-    window.draw(title);
+    sf::RectangleShape panel({950.f, 42.f});
+    panel.setPosition({25.f, 55.f});
+    panel.setFillColor(sf::Color(40, 48, 66));
+    panel.setOutlineColor(sf::Color(75, 90, 110));
+    panel.setOutlineThickness(1.f);
+    window.draw(panel);
 
-    std::ostringstream info;
+    std::ostringstream revenue;
+    revenue << std::fixed << std::setprecision(2) << totalRevenue;
 
-    info << "Total Customers: " << stats.total
-        << "\nWaiting: " << waitingCustomers
-        << "\nIn Service: " << inServiceCustomers
-        << "\nCompleted: " << stats.served
-        << "\nUnserved: " << stats.unserved
-        << "\nLeft: " << stats.left
-        << "\n\nTotal Revenue: " << totalRevenue
-        << "\nAverage Waiting: " << stats.avgWait
-        << "\nAverage Service: " << stats.avgService
-        << "\nAuto Escalated: " << stats.autoCount;
+    std::string values =
+        "Total: " + std::to_string(stats.total) +
+        "     Waiting: " + std::to_string(waitingCustomers) +
+        "     Serving: " + std::to_string(inServiceCustomers) +
+        "     Completed: " + std::to_string(stats.served) +
+        "     Unserved: " + std::to_string(stats.unserved) +
+        "     Revenue: " + revenue.str();
 
-    sf::Text details(font, info.str(), 14);
-    details.setPosition({695.f, 110.f});
-    details.setFillColor(sf::Color::White);
-    window.draw(details);
+    sf::Text text(font, values, 13);
+    text.setPosition({38.f, 67.f});
+    text.setFillColor(sf::Color::White);
+    window.draw(text);
 }
