@@ -26,32 +26,37 @@ void InventoryPanel::drawProduct(
     if (product == nullptr)
         return;
 
-    drawText(
-        window,
-        font,
-        product->getName(),
-        sf::Vector2f(x, y),
-        13,
-        sf::Color::White
-    );
+    int stock = product->getStock();
 
-    drawText(
-        window,
-        font,
-        "$" + std::to_string(product->getPrice()),
-        sf::Vector2f(x + 150.f, y),
-        13,
-        sf::Color(100, 190, 240)
-    );
+    sf::Color stockColor = sf::Color(65, 180, 110);
 
-    drawText(
-        window,
-        font,
-        std::to_string(product->getStock()),
-        sf::Vector2f(x + 225.f, y),
-        13,
-        sf::Color(120, 210, 150)
-    );
+    if (stock == 0)
+        stockColor = sf::Color(220, 75, 75);
+    else if (stock <= 5)
+        stockColor = sf::Color(230, 155, 50);
+
+    drawText(window, font, product->getName(),
+        {x, y}, 12, sf::Color::White);
+
+    drawText(window, font,
+        std::to_string(product->getPrice()),
+        {x + 150.f, y}, 12, sf::Color(100, 190, 240));
+
+    drawText(window, font,
+        std::to_string(stock),
+        {x + 220.f, y}, 12, stockColor);
+
+    sf::RectangleShape background({240.f, 5.f});
+    background.setPosition({x, y + 20.f});
+    background.setFillColor(sf::Color(65, 70, 82));
+    window.draw(background);
+
+    float barWidth = stock > 50 ? 240.f : stock * 4.8f;
+
+    sf::RectangleShape bar({barWidth, 5.f});
+    bar.setPosition({x, y + 20.f});
+    bar.setFillColor(stockColor);
+    window.draw(bar);
 }
 
 void InventoryPanel::draw(
@@ -59,68 +64,38 @@ void InventoryPanel::draw(
     sf::Font& font,
     InventoryManager& inventory)
 {
-    float x = 665.f;
-    float y = 75.f;
-    float width = 300.f;
-    float height = 465.f;
+    float x = 635.f;
+    float y = 105.f;
+    float width = 340.f;
+    float height = 410.f;
 
-    sf::RectangleShape panel(sf::Vector2f(width, height));
-    panel.setPosition(sf::Vector2f(x, y));
+    sf::RectangleShape panel({width, height});
+    panel.setPosition({x, y});
     panel.setFillColor(sf::Color(35, 43, 58));
     panel.setOutlineColor(sf::Color(80, 150, 220));
     panel.setOutlineThickness(2.f);
-
     window.draw(panel);
 
-    drawText(
-        window,
-        font,
-        "INVENTORY",
-        sf::Vector2f(x + 15.f, y + 15.f),
-        20,
-        sf::Color::White
-    );
+    drawText(window, font, "INVENTORY",
+        {x + 15.f, y + 15.f}, 19, sf::Color::White);
 
-    drawText(
-        window,
-        font,
-        "Product",
-        sf::Vector2f(x + 15.f, y + 55.f),
-        13,
-        sf::Color(170, 180, 195)
-    );
+    drawText(window, font, "Product",
+        {x + 15.f, y + 50.f}, 12, sf::Color(170, 180, 195));
 
-    drawText(
-        window,
-        font,
-        "Price",
-        sf::Vector2f(x + 165.f, y + 55.f),
-        13,
-        sf::Color(170, 180, 195)
-    );
+    drawText(window, font, "Price",
+        {x + 165.f, y + 50.f}, 12, sf::Color(170, 180, 195));
 
-    drawText(
-        window,
-        font,
-        "Stock",
-        sf::Vector2f(x + 235.f, y + 55.f),
-        13,
-        sf::Color(170, 180, 195)
-    );
+    drawText(window, font, "Stock",
+        {x + 235.f, y + 50.f}, 12, sf::Color(170, 180, 195));
 
-    sf::RectangleShape line(sf::Vector2f(270.f, 1.f));
-    line.setPosition(sf::Vector2f(x + 15.f, y + 80.f));
-    line.setFillColor(sf::Color(90, 100, 115));
-    window.draw(line);
+    int visible = inventory.getSize();
 
-    int visibleProducts = inventory.getSize();
+    if (visible > 13)
+        visible = 13;
 
-    if (visibleProducts > 15)
-        visibleProducts = 15;
+    float productY = y + 78.f;
 
-    float productY = y + 95.f;
-
-    for (int i = 0; i < visibleProducts; i++)
+    for (int i = 0; i < visible; i++)
     {
         drawProduct(
             window,
@@ -130,29 +105,19 @@ void InventoryPanel::draw(
             productY
         );
 
-        productY += 23.f;
+        productY += 25.f;
     }
 
     if (inventory.getSize() == 0)
     {
-        drawText(
-            window,
-            font,
-            "No products available",
-            sf::Vector2f(x + 15.f, productY),
-            14,
-            sf::Color(160, 170, 185)
-        );
+        drawText(window, font, "No products available",
+            {x + 15.f, productY}, 13,
+            sf::Color(160, 170, 185));
     }
-    else if (inventory.getSize() > 15)
+    else if (inventory.getSize() > visible)
     {
-        drawText(
-            window,
-            font,
-            "More products not displayed",
-            sf::Vector2f(x + 15.f, y + height - 25.f),
-            12,
-            sf::Color(160, 170, 185)
-        );
+        drawText(window, font, "More products not displayed",
+            {x + 15.f, y + height - 22.f}, 11,
+            sf::Color(160, 170, 185));
     }
 }
