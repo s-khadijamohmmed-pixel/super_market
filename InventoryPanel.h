@@ -1,3 +1,4 @@
+
 #ifndef INVENTORY_PANEL_H
 #define INVENTORY_PANEL_H
 
