@@ -3,6 +3,7 @@
 #define COUNTER_PANEL_H
 
 #include <SFML/Graphics.hpp>
+#include <string>
 #include "counter code .h"
 #include "PriorityQueue.h"
 #include "DynamicArray.h"
