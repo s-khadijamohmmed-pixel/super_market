@@ -814,3 +814,20 @@ const InventoryManager& Simulation::getProducts() const
 {
     return products;
 }
+
+
+DynamicArray<Counter*>& Simulation::getCounters()
+{
+    return counters;
+}
+
+InventoryManager& Simulation::getInventory()
+{
+    return products;
+}
+
+PriorityQueue<Customer>& Simulation::getExpressQueue()
+{
+    return expressQueue;
+}
+
