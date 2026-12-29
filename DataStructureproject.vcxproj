@@ -98,6 +98,9 @@
     <ClCompile Include="counter code .cpp" />
     <ClCompile Include="StatisticsPanel.cpp" />
     <ClCompile Include="TransactionPanel.cpp" />
+    <ClCompile Include="CounterPanel.cpp" />
+<ClCompile Include="InventoryPanel.cpp" />
+
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Cart.h" />
@@ -118,6 +121,10 @@
     <ClInclude Include="counter code .h" />
     <ClInclude Include="StatisticsPanel.h" />
     <ClInclude Include="TransactionPanel.h" />
+    
+    <ClInclude Include="CounterPanel.h" />
+<ClInclude Include="InventoryPanel.h" />
+
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
 </Project>
