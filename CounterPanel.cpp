@@ -28,126 +28,96 @@ void CounterPanel::drawCounter(
     if (counter == nullptr)
         return;
 
-    sf::Color statusColor;
-    std::string statusText;
+    sf::Color statusColor(100, 105, 115);
+    std::string status = "CLOSED";
 
     if (counter->getStatus() == CounterStatus::AVAILABLE)
     {
         statusColor = sf::Color(45, 160, 100);
-        statusText = "FREE";
+        status = "FREE";
     }
     else if (counter->getStatus() == CounterStatus::BUSY)
     {
         statusColor = sf::Color(220, 150, 45);
-
-        Customer* customer = counter->getCurrentCustomer();
-
-        if (customer != nullptr)
-        {
-            statusText = "Busy: C" + std::to_string(customer->id) +
-                " until t=" + std::to_string(customer->finishTime);
-        }
-        else
-        {
-            statusText = "BUSY";
-        }
+        status = "BUSY";
     }
     else if (counter->getStatus() == CounterStatus::ON_BREAK)
     {
         statusColor = sf::Color(160, 90, 190);
-        statusText = "Break until t=" +
-            std::to_string(counter->getBreakEndTime());
-    }
-    else
-    {
-        statusColor = sf::Color(100, 105, 115);
-        statusText = "NOT OPEN";
+        status = "ON BREAK";
     }
 
-    sf::RectangleShape box(sf::Vector2f(width, height));
-    box.setPosition(sf::Vector2f(x, y));
+    sf::RectangleShape box({width, height});
+    box.setPosition({x, y});
     box.setFillColor(sf::Color(48, 57, 75));
     box.setOutlineColor(statusColor);
     box.setOutlineThickness(3.f);
-
     window.draw(box);
 
-    std::string type;
+    std::string type =
+        counter->getType() == CounterType::EXPRESS ?
+        "EXPRESS" : "REGULAR";
 
-    if (counter->getType() == CounterType::EXPRESS)
-        type = "Express";
-    else
-        type = "Regular";
+    drawText(window, font,
+        "Counter " + std::to_string(counter->getId()),
+        {x + 10.f, y + 8.f}, 16, sf::Color::White);
 
-    drawText(
-        window,
-        font,
-        "Counter " + std::to_string(counter->getId()) + " (" + type + ")",
-        sf::Vector2f(x + 12.f, y + 10.f),
-        17,
-        sf::Color::White
-    );
+    drawText(window, font, type,
+        {x + 10.f, y + 32.f}, 12,
+        sf::Color(100, 190, 240));
 
-    drawText(
-        window,
-        font,
-        statusText,
-        sf::Vector2f(x + 12.f, y + 38.f),
-        14,
-        statusColor
-    );
+    drawText(window, font, status,
+        {x + width - 90.f, y + 10.f}, 13, statusColor);
 
-    float queueY = y + 72.f;
+    float queueY = y + 58.f;
 
-    drawText(
-        window,
-        font,
-        "Waiting queue:",
-        sf::Vector2f(x + 12.f, queueY),
-        14,
-        sf::Color(210, 215, 225)
-    );
+    if (counter->getStatus() == CounterStatus::BUSY)
+    {
+        Customer* current = counter->getCurrentCustomer();
 
-    queueY += 25.f;
+        if (current != nullptr)
+        {
+            drawText(window, font,
+                "Serving: C" + std::to_string(current->id),
+                {x + 10.f, queueY}, 12, sf::Color::White);
+
+            queueY += 21.f;
+
+            drawText(window, font,
+                "Finish time: " + std::to_string(current->finishTime),
+                {x + 10.f, queueY}, 12, sf::Color(200, 205, 215));
+
+            queueY += 21.f;
+        }
+    }
 
     Queue<Customer>& queue = counter->getWaitingQueue();
 
-    if (queue.getSize() == 0)
+    drawText(window, font,
+        "Waiting: " + std::to_string(queue.getSize()),
+        {x + 10.f, queueY}, 12, sf::Color::White);
+
+    queueY += 20.f;
+
+    for (int i = 0; i < queue.getSize() && i < 2; i++)
     {
-        drawText(
-            window,
-            font,
-            "Empty",
-            sf::Vector2f(x + 12.f, queueY),
-            13,
-            sf::Color(150, 160, 175)
-        );
-    }
-    else
-    {
-        for (int i = 0; i < queue.getSize(); i++)
-        {
-            Customer* customer = queue.getAt(i);
+        Customer* customer = queue.getAt(i);
 
-            if (customer == nullptr)
-                continue;
+        if (customer == nullptr)
+            continue;
 
-            std::string customerText =
-                "C" + std::to_string(customer->id) +
-                " (" + std::to_string(customer->cart.totalItems) +
-                " items)";
+        sf::Color customerColor =
+            customer->originalType == EXPRESS ?
+            sf::Color(230, 110, 130) :
+            sf::Color(100, 190, 240);
 
-            drawText(
-                window,
-                font,
-                customerText,
-                sf::Vector2f(x + 12.f, queueY),
-                13,
-                sf::Color(100, 190, 240)
-            );
+        drawText(window, font,
+            "C" + std::to_string(customer->id) +
+            " - " + std::to_string(customer->cart.totalItems) +
+            " items",
+            {x + 10.f, queueY}, 11, customerColor);
 
-            queueY += 19.f;
-        }
+        queueY += 17.f;
     }
 }
 
@@ -157,130 +127,94 @@ void CounterPanel::draw(
     DynamicArray<Counter*>& counters,
     PriorityQueue<Customer>& expressQueue)
 {
-    drawText(
-        window,
-        font,
-        "CHECKOUT COUNTERS",
-        sf::Vector2f(35.f, 75.f),
-        20,
-        sf::Color::White
-    );
+    drawText(window, font, "CHECKOUT COUNTERS",
+        {25.f, 105.f}, 18, sf::Color::White);
 
-    float startX = 35.f;
-    float startY = 110.f;
-
-    float width = 295.f;
-    float height = 165.f;
-    float gapX = 15.f;
-    float gapY = 15.f;
+    float startX = 25.f;
+    float startY = 140.f;
+    float width = 285.f;
+    float height = 150.f;
+    float gapX = 12.f;
+    float gapY = 12.f;
 
     for (int i = 0; i < counters.getSize(); i++)
     {
         int row = i / 2;
         int col = i % 2;
 
-        float x = startX + col * (width + gapX);
-        float y = startY + row * (height + gapY);
-
         drawCounter(
             window,
             font,
             counters.get(i),
-            x,
-            y,
+            startX + col * (width + gapX),
+            startY + row * (height + gapY),
             width,
             height
         );
     }
 
-    int rows = (counters.getSize() + 1) / 2;
+    float expressY =
+        startY + ((counters.getSize() + 1) / 2) * (height + gapY) + 5.f;
 
-    float expressY = startY + rows * (height + gapY) + 5.f;
-
-    sf::RectangleShape expressBox(
-        sf::Vector2f(605.f, 100.f)
-    );
-
-    expressBox.setPosition(sf::Vector2f(35.f, expressY));
+    sf::RectangleShape expressBox({582.f, 90.f});
+    expressBox.setPosition({25.f, expressY});
     expressBox.setFillColor(sf::Color(48, 57, 75));
     expressBox.setOutlineColor(sf::Color(80, 150, 220));
     expressBox.setOutlineThickness(2.f);
-
     window.draw(expressBox);
 
-    drawText(
-        window,
-        font,
-        "EXPRESS PRIORITY QUEUE",
-        sf::Vector2f(48.f, expressY + 10.f),
-        17,
-        sf::Color(100, 190, 240)
-    );
+    drawText(window, font, "EXPRESS PRIORITY QUEUE",
+        {38.f, expressY + 10.f}, 15, sf::Color(100, 190, 240));
 
     if (expressQueue.getSize() == 0)
     {
-        drawText(
-            window,
-            font,
-            "Empty",
-            sf::Vector2f(48.f, expressY + 43.f),
-            14,
-            sf::Color(160, 170, 185)
-        );
+        drawText(window, font, "Empty",
+            {38.f, expressY + 42.f}, 12,
+            sf::Color(160, 170, 185));
+        return;
     }
-    else
+
+    DynamicArray<Customer*> sorted;
+
+    for (int i = 0; i < expressQueue.getSize(); i++)
+        sorted.add(expressQueue.getAt(i));
+
+    for (int i = 1; i < sorted.getSize(); i++)
     {
-        DynamicArray<Customer*> sorted;
+        Customer* key = sorted.get(i);
+        int j = i - 1;
 
-        for (int i = 0; i < expressQueue.getSize(); i++)
-            sorted.add(expressQueue.getAt(i));
-
-        for (int i = 1; i < sorted.getSize(); i++)
+        while (j >= 0 &&
+            key->hasHigherPriorityThan(*sorted.get(j)))
         {
-            Customer* key = sorted.get(i);
-            int j = i - 1;
-
-            while (j >= 0 &&
-                key->hasHigherPriorityThan(*sorted.get(j)))
-            {
-                sorted.get(j + 1) = sorted.get(j);
-                j--;
-            }
-
-            sorted.get(j + 1) = key;
+            sorted.get(j + 1) = sorted.get(j);
+            j--;
         }
 
-        float x = 48.f;
-        float y = expressY + 43.f;
+        sorted.get(j + 1) = key;
+    }
 
-        for (int i = 0; i < sorted.getSize(); i++)
+    float x = 38.f;
+    float y = expressY + 42.f;
+
+    for (int i = 0; i < sorted.getSize() && i < 8; i++)
+    {
+        Customer* customer = sorted.get(i);
+
+        if (customer == nullptr)
+            continue;
+
+        drawText(window, font,
+            "C" + std::to_string(customer->id) +
+            " (" + std::to_string(customer->cart.totalItems) + ")",
+            {x, y}, 12, sf::Color(230, 110, 130));
+
+        x += 130.f;
+
+        if (x > 480.f)
         {
-            Customer* customer = sorted.get(i);
-
-            if (customer == nullptr)
-                continue;
-
-            std::string customerText =
-                "C" + std::to_string(customer->id) +
-                " (" + std::to_string(customer->cart.totalItems) +
-                " items)";
-
-            drawText(
-                window,
-                font,
-                customerText,
-                sf::Vector2f(x, y),
-                13,
-                sf::Color(100, 190, 240)
-            );
-
-            x += 135.f;
-
-            if (x > 520.f)
-            {
-                x = 48.f;
-                y += 20.f;
-            }
+            x = 38.f;
+            y += 19.f;
         }
     }
 }
