@@ -1,3 +1,4 @@
+
 #include <iostream>
 #include "GUI.h"
 #include "Simulation.h"
@@ -65,6 +66,21 @@ int main()
         controls.getTotalRevenue = [&]()
         {
             return simulation.getTotalRevenue();
+        };
+
+        controls.getCounters = [&]() -> DynamicArray<Counter*>&
+        {
+            return simulation.getCounters();
+        };
+
+        controls.getExpressQueue = [&]() -> PriorityQueue<Customer>&
+        {
+            return simulation.getExpressQueue();
+        };
+
+        controls.getInventory = [&]() -> InventoryManager&
+        {
+            return simulation.getInventory();
         };
 
         GUI gui(controls);
