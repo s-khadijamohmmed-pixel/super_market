@@ -5,8 +5,6 @@
 #include <SFML/Graphics.hpp>
 #include "CustomerStats.h"
 
-// BONUS CHANGE:
-// Displays the simulation statistics.
 class StatisticsPanel
 {
 public:
