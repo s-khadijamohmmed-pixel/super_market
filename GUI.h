@@ -1,3 +1,4 @@
+
 #ifndef GUI_H
 #define GUI_H
 
@@ -9,6 +10,11 @@
 #include "CustomerStats.h"
 #include "TransactionPanel.h"
 #include "StatisticsPanel.h"
+#include "CounterPanel.h"
+#include "InventoryPanel.h"
+#include "InventoryManager.h"
+#include "PriorityQueue.h"
+#include "counter code .h"
 
 struct SimulationControls
 {
@@ -21,6 +27,10 @@ struct SimulationControls
     std::function<int()> getWaitingCustomers;
     std::function<int()> getInServiceCustomers;
     std::function<double()> getTotalRevenue;
+
+    std::function<DynamicArray<Counter*>& ()> getCounters;
+    std::function<PriorityQueue<Customer>& ()> getExpressQueue;
+    std::function<InventoryManager& ()> getInventory;
 };
 
 class GUI
@@ -40,6 +50,9 @@ private:
     void drawText(const std::string& s, sf::Vector2f pos, unsigned size = 18);
 
     SimulationControls sim;
+
+    CounterPanel counterPanel;
+    InventoryPanel inventoryPanel;
     TransactionPanel transactionPanel;
     StatisticsPanel statisticsPanel;
 
