@@ -14,44 +14,34 @@
 class Simulation
 {
 private:
-
-    // References to the main simulation data
     DynamicArray<Counter*>& counters;
     InventoryManager& products;
     EventsList& events;
     SimulationSettings settings;
 
-    // Customers
     DynamicArray<Customer*> allCustomers;
 
-    // Customer queues
     PriorityQueue<Customer> expressQueue;
     Queue<Customer> pendingRegularQueue;
 
-    // Transaction management
     Stack<Transaction*> transactionHistory;
     DynamicArray<Transaction*> allTransactions;
 
-    // Operation reports
     DynamicArray<std::string> operationLogs;
     DynamicArray<std::string> sortReports;
 
-    // Simulation time and statistics
     int currentTime;
     int nextEvent;
     int transactionsCreated;
     int transactionsUndone;
     double totalRevenue;
 
-    // Simulation state
     bool finished;
     bool hasStepped;
 
-    // GUI state
     bool done;
     int shownTime;
 
-    // Internal simulation functions
     void finishCustomers();
     void openCounters();
     void executeEvents();
@@ -77,8 +67,6 @@ private:
     void printSnapshot();
 
 public:
-
-    // Constructor and destructor
     Simulation(
         DynamicArray<Counter*>& counters,
         InventoryManager& products,
@@ -88,36 +76,29 @@ public:
 
     ~Simulation();
 
-    // Simulation execution
     void run(bool interactive = false);
-
     bool step();
 
-    // Simulation status
     bool isDone() const;
     bool isFinished() const;
 
     int getCurrentTime() const;
-
     std::string statusText();
 
-    // Output report
     void generateOutput(std::string filename);
 
-    // Read-only access to simulation data
     const DynamicArray<Customer*>& getCustomers() const;
     const DynamicArray<Counter*>& getCounters() const;
-
-    // Access to inventory
     const InventoryManager& getProducts() const;
 
-    // Transaction information
+    DynamicArray<Counter*>& getCounters();
+    InventoryManager& getInventory();
+    PriorityQueue<Customer>& getExpressQueue();
+
     DynamicArray<Transaction*>& getAllTransactions();
 
-    // Customer statistics
     CustomerStats getCustomerStatistics();
 
-    // GUI statistics
     int getWaitingCustomers();
     int getInServiceCustomers();
     double getTotalRevenue();
